@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an OMR answer sheet. A bubble strip tracks the paper, one question card at a time, results read like a scorecard. */
+:root{
+  --paper:#fbfaf7; --sheet:#ffffff; --ink:#1d2433; --muted:#5d6475; --line:#e6dfe2;
+  --omr:#c23b5f; --omr-soft:#f7e3e9; --fill:#22398f; --good:#1f7a4d; --bad:#b3261e; --code:#f4f2ee;
+  --display:"Archivo","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14161c;--sheet:#1b1e26;--ink:#e8e6ea;--muted:#a3a7b4;--line:#2f2a33;--omr:#ec7393;--omr-soft:#3a1f29;--fill:#8fa6ff;--good:#5cc28c;--bad:#ff8a80;--code:#11131a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#14161c;--sheet:#1b1e26;--ink:#e8e6ea;--muted:#a3a7b4;--line:#2f2a33;--omr:#ec7393;--omr-soft:#3a1f29;--fill:#8fa6ff;--good:#5cc28c;--bad:#ff8a80;--code:#11131a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:700}
+.eyebrow{font:600 .75rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--omr)}
+.muted{color:var(--muted)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:22px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.rules li{border-top:2px solid var(--omr);padding-top:8px}
+.rules b{display:block;font:700 1.4rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.rules span{font-size:.85rem;color:var(--muted)}
+button{font:600 1rem var(--body);cursor:pointer;border-radius:8px;padding:12px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--omr);border-color:var(--omr);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spacer{flex:1}
+/* bubble strip */
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.strip i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--omr);display:grid;place-items:center;font:500 .62rem var(--mono);color:var(--omr);font-style:normal}
+.strip i.ans{background:var(--fill);border-color:var(--fill);color:#fff}
+.strip i.skip{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.strip i.cur{box-shadow:0 0 0 3px var(--omr-soft)}
+.timer{font:600 1.1rem var(--mono);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.qmeta{font:500 .8rem var(--mono);color:var(--muted);letter-spacing:.04em}
+.qtext{font-size:1.08rem;font-weight:500;margin:6px 0 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font:14px/1.5 var(--mono);margin:12px 0 0;tab-size:4}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-weight:400;width:100%}
+.opt .b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--omr);display:grid;place-items:center;font:600 .8rem var(--mono);color:var(--omr)}
+.opt[aria-pressed="true"]{border-color:var(--fill)}
+.opt[aria-pressed="true"] .b{background:var(--fill);border-color:var(--fill);color:#fff}
+.opt code,.rev code{font:14px var(--mono);white-space:pre-wrap}
+/* results */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.score div{border-left:3px solid var(--omr);padding-left:12px}
+.score b{display:block;font:800 2rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.score span{font-size:.85rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:8px;background:var(--omr-soft);border-radius:4px;overflow:hidden;min-width:60px}
+.bar>span{display:block;height:100%;background:var(--fill)}
+.verdict{font-size:1.05rem}
+.rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.tag{font:600 .72rem var(--mono);padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.tag.ok{color:var(--good)} .tag.no{color:var(--bad)} .tag.sk{color:var(--muted)}
+.cta{border:2px solid var(--omr);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--sheet)}
+.cta ul{margin:0;padding-left:20px}
+.cta a.btn{display:inline-block;text-decoration:none;background:var(--omr);color:#fff;border-radius:8px;padding:12px 20px;font-weight:600}
+.cta a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.price{font:800 1.8rem var(--display)}
+.price s{font-weight:500;font-size:1rem;color:var(--muted)}
+footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){.sheet{transition:border-color .2s}}
+</style>
+<title>SEBI Grade A IT Syllabus, Pattern and Weightage | ITEdge</title>
+<meta name="description" content="SEBI Grade A IT stream: Phase I and Phase II pattern, marks, time, cut-offs and topic weightage, summarised from the 2025 notification. Free 20-question practice paper with negative marking.">
+<style>
+.btn-link{color:var(--omr);font-weight:600}
+.tbl{overflow-x:auto;margin-top:12px}
+.tbl table{min-width:480px}
+td.w{font:600 .95rem var(--mono);white-space:nowrap;text-align:right}
+.sheet h2{margin-bottom:6px}
+.sheet p{margin:8px 0 0}
+.note{font-size:.88rem;color:var(--muted)}
+nav.crumbs a,footer a{color:inherit}
+.formula{font:500 .95rem var(--mono);background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;overflow-x:auto}
+</style>
+<link rel="canonical" href="https://ceocodedata-creator.github.io/itedge/syllabus.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ITEdge">
+<meta property="og:title" content="SEBI Grade A IT Syllabus, Pattern and Weightage | ITEdge"><meta property="og:description" content="SEBI Grade A IT stream: Phase I and Phase II pattern, marks, time, cut-offs and topic weightage, summarised from the 2025 notification. Free 20-question practice paper with negative marking."><meta property="og:url" content="https://ceocodedata-creator.github.io/itedge/syllabus.html">
+<meta name="twitter:card" content="summary"><meta name="robots" content="index,follow">
+</head><body style="margin:0">
+
+
+<div class="wrap">
+  <header class="row">
+    <span class="eyebrow">ITEdge · Exam guide</span><span class="spacer"></span>
+    <span class="qmeta">Independent guide · not affiliated with SEBI</span>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h1>SEBI Grade A IT stream: pattern, syllabus and weightage</h1>
+    <p class="muted" style="margin:0">A one-page summary of how the IT stream of the SEBI Officer Grade A (Assistant Manager) exam is set, taken from the public 2025 recruitment notification. A new cycle's notification can change any of this, so check the official notice on sebi.gov.in before you plan or apply.</p>
+    <div class="row"><a class="btn-link" href="./">Take the free 20-question IT diagnostic →</a></div>
+  </section>
+
+  <section class="sheet">
+    <h2>Selection process (2025)</h2>
+    <p>Three stages. Phase I only screens: its marks don't count in the final merit. Phase II decides who gets an interview.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Stage</th><th>Paper</th><th>Marks · time</th><th>Cut-off</th></tr></thead>
+      <tbody>
+        <tr><td>Phase I</td><td>Paper 1 (all streams): general awareness incl. the financial sector, English, quant, reasoning</td><td>100 · 60 min</td><td class="w">30%</td></tr>
+        <tr><td>Phase I</td><td>Paper 2 (IT stream): MCQs on the IT syllabus</td><td>100 · 40 min</td><td class="w">40%</td></tr>
+        <tr><td>Phase II</td><td>Paper 1: English descriptive (essay, précis, comprehension, typed)</td><td>100 · 60 min</td><td class="w">30%</td></tr>
+        <tr><td>Phase II</td><td>Paper 2 (IT stream): MCQs on logic-flow completion, debugging, syntax, dry-run outputs, data analysis</td><td>100 · 180 min</td><td class="w">40%</td></tr>
+        <tr><td>Phase III</td><td>Interview</td><td>15% of final merit</td><td class="w">—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Aggregate cut-offs: 40% in Phase I, 50% in Phase II. Wrong MCQ answers cost a quarter of the question's marks.</p>
+  </section>
+
+  <section class="sheet">
+    <h2>How the merit score works</h2>
+    <p>In Phase II, English counts for one third and the IT paper for two thirds. The interview adds 15%.</p>
+    <div class="formula">Phase II score = English × 1/3 + IT × 2/3<br>Final = 0.85 × Phase II score + interview (out of 15)</div>
+    <p>So one mark in the IT paper is worth two marks in English. The IT paper is where the merit list is decided.</p>
+  </section>
+
+  <section class="sheet">
+    <h2>Phase I, Paper 2: IT syllabus and weightage</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Topic</th><th>What it covers</th><th style="text-align:right">Weight</th></tr></thead>
+      <tbody>
+        <tr><td>Programming concepts (Java / C / C++)</td><td>Iteration, recursion, functions; scope and binding; parameter passing; functional and logic programming; OOP, inheritance, constructors; exception handling</td><td class="w">30%</td></tr>
+        <tr><td>Database concepts</td><td>ER model, relational algebra, tuple calculus, integrity constraints, normal forms, file organisation, B and B+ tree indexing, transactions, concurrency control</td><td class="w">10%</td></tr>
+        <tr><td>SQL queries</td><td>SELECT, VIEW, TRUNCATE, DELETE, UPDATE, ALTER; inner and outer joins; aggregates; UNION / INTERSECT / EXCEPT; IN, EXISTS; nested queries</td><td class="w">10%</td></tr>
+        <tr><td>Data analytics languages (Python / R)</td><td>Regex, slicing, reshaping, DataFrames, dictionaries and sets, files, classes and functions, lists, import/export, charts</td><td class="w">10%</td></tr>
+        <tr><td>Algorithms</td><td>Tree and graph traversals, connected components, spanning trees, shortest paths, hashing, sorting, searching, greedy, DP, divide and conquer</td><td class="w">10%</td></tr>
+        <tr><td>Networking</td><td>OSI stack; Ethernet and Token Ring LANs; TCP, UDP, IP; switches, gateways, routers; DNS, SMTP, POP, FTP, HTTP; firewalls</td><td class="w">10%</td></tr>
+        <tr><td>Information and cyber security</td><td>Cyber attacks, secure development, network security, authentication, CIA triad, network and systems audit</td><td class="w">10%</td></tr>
+        <tr><td>Data warehousing</td><td>ETL, metadata, data cube, data mart, data models</td><td class="w">5%</td></tr>
+        <tr><td>Shell programming</td><td>Shell variables, script arguments, if, loops, return, basic UNIX commands</td><td class="w">5%</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sheet">
+    <h2>Phase II, Paper 2: IT syllabus and weightage</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Topic</th><th>What it covers</th><th style="text-align:right">Weight</th></tr></thead>
+      <tbody>
+        <tr><td>Data structures</td><td>Array, linked list, stack, queue, binary tree, indexing, BST, heap, hashing, matrix, JSON objects</td><td class="w">40%</td></tr>
+        <tr><td>Algorithms</td><td>Sorting, searching, greedy, DP, backtracking, divide and conquer, pattern searching</td><td class="w">30%</td></tr>
+        <tr><td>OOP</td><td>Abstraction, encapsulation, polymorphism, inheritance</td><td class="w">20%</td></tr>
+        <tr><td>String manipulation</td><td>Length, substring, regex, search</td><td class="w">10%</td></tr>
+      </tbody>
+    </table></div>
+    <p>Programming, algorithms and Python make up half of Phase I Paper 2 and all of Phase II Paper 2, so one track of data structures, OOP and code reading prepares you for both phases.</p>
+  </section>
+
+  <section class="sheet">
+    <h2>MCQ or coding test?</h2>
+    <p>The syllabus above has stayed the same since 2024, but the format of Phase II Paper 2 has changed. In the 2020, 2021, 2022 and 2024 cycles it was a coding test: write programs in C++, Java or Python, marked on hidden test cases (210 minutes in 2024). In 2025 it became a 180-minute MCQ paper. The next notification will say which format applies, so practise both: reading and tracing short code, and writing small programs that pass test cases.</p>
+  </section>
+
+  <section class="sheet">
+    <h2>Who can apply (IT stream, 2025)</h2>
+    <p>A B.E. in any branch, or any bachelor's degree plus a two-year postgraduate degree in computer science, computer applications or IT. Age up to 30 on the cut-off date (30 Sep 2025 in the last cycle), with relaxations for reserved categories. You may apply in at most two streams.</p>
+  </section>
+
+  <aside class="cta">
+    <h2>Check where you stand</h2>
+    <p style="margin:0">A free 20-question, 25-minute paper in this style: dry-run outputs, debugging, logic completion, SQL, networks and security. It has negative marking and gives you a topic-by-topic report. No sign-up needed.</p>
+    <div class="row"><a class="btn" href="./">Start the free diagnostic</a><a class="btn ghost" href="https://t.me/+5tmXTAhQuwUwOWQ1" target="_blank" rel="noopener">Free daily MCQ on Telegram</a></div>
+  </aside>
+
+  <footer>ITEdge is independent study material written for aspirants. It is not affiliated with, endorsed by or connected to the Securities and Exchange Board of India. This page summarises the public 2025 recruitment notification; the official notice on sebi.gov.in is the only authority. Last checked 28 Nov 2026.</footer>
+</div>
+
+</body></html>
