@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">
+<title>Grade A IT Diagnostic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Free 20-question, 25-minute diagnostic for the SEBI Grade A IT stream: dry-runs, debugging, SQL, networks and security, scored with negative marking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an OMR answer sheet. A bubble strip tracks the paper, one question card at a time, results read like a scorecard. */
+:root{
+  --paper:#fbfaf7; --sheet:#ffffff; --ink:#1d2433; --muted:#5d6475; --line:#e6dfe2;
+  --omr:#c23b5f; --omr-soft:#f7e3e9; --fill:#22398f; --good:#1f7a4d; --bad:#b3261e; --code:#f4f2ee;
+  --display:"Archivo","Segoe UI",system-ui,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14161c;--sheet:#1b1e26;--ink:#e8e6ea;--muted:#a3a7b4;--line:#2f2a33;--omr:#ec7393;--omr-soft:#3a1f29;--fill:#8fa6ff;--good:#5cc28c;--bad:#ff8a80;--code:#11131a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#14161c;--sheet:#1b1e26;--ink:#e8e6ea;--muted:#a3a7b4;--line:#2f2a33;--omr:#ec7393;--omr-soft:#3a1f29;--fill:#8fa6ff;--good:#5cc28c;--bad:#ff8a80;--code:#11131a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 64px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.9rem,5vw,2.7rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:700}
+.eyebrow{font:600 .75rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--omr)}
+.muted{color:var(--muted)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:22px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.rules li{border-top:2px solid var(--omr);padding-top:8px}
+.rules b{display:block;font:700 1.4rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.rules span{font-size:.85rem;color:var(--muted)}
+button{font:600 1rem var(--body);cursor:pointer;border-radius:8px;padding:12px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--omr);border-color:var(--omr);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spacer{flex:1}
+/* bubble strip */
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.strip i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--omr);display:grid;place-items:center;font:500 .62rem var(--mono);color:var(--omr);font-style:normal}
+.strip i.ans{background:var(--fill);border-color:var(--fill);color:#fff}
+.strip i.skip{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.strip i.cur{box-shadow:0 0 0 3px var(--omr-soft)}
+.timer{font:600 1.1rem var(--mono);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.qmeta{font:500 .8rem var(--mono);color:var(--muted);letter-spacing:.04em}
+.qtext{font-size:1.08rem;font-weight:500;margin:6px 0 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;font:14px/1.5 var(--mono);margin:12px 0 0;tab-size:4}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-weight:400;width:100%}
+.opt .b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--omr);display:grid;place-items:center;font:600 .8rem var(--mono);color:var(--omr)}
+.opt[aria-pressed="true"]{border-color:var(--fill)}
+.opt[aria-pressed="true"] .b{background:var(--fill);border-color:var(--fill);color:#fff}
+.opt code,.rev code{font:14px var(--mono);white-space:pre-wrap}
+/* results */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.score div{border-left:3px solid var(--omr);padding-left:12px}
+.score b{display:block;font:800 2rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.score span{font-size:.85rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:8px;background:var(--omr-soft);border-radius:4px;overflow:hidden;min-width:60px}
+.bar>span{display:block;height:100%;background:var(--fill)}
+.verdict{font-size:1.05rem}
+.rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.tag{font:600 .72rem var(--mono);padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.tag.ok{color:var(--good)} .tag.no{color:var(--bad)} .tag.sk{color:var(--muted)}
+.cta{border:2px solid var(--omr);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px;background:var(--sheet)}
+.cta ul{margin:0;padding-left:20px}
+.cta a.btn{display:inline-block;text-decoration:none;background:var(--omr);color:#fff;border-radius:8px;padding:12px 20px;font-weight:600}
+.cta a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.price{font:800 1.8rem var(--display)}
+.price s{font-weight:500;font-size:1rem;color:var(--muted)}
+footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:no-preference){.sheet{transition:border-color .2s}}
+</style>
+
+<div class="wrap">
+  <header class="row">
+    <span class="eyebrow">ITEdge · Practice paper</span><span class="spacer"></span>
+    <span class="qmeta">Independent practice · not affiliated with SEBI</span>
+  </header>
+
+  <!-- START -->
+  <section id="start" class="sheet" style="display:flex;flex-direction:column;gap:18px">
+    <h1>Grade A IT Diagnostic</h1>
+    <p class="muted" style="margin:0">Twenty questions in the style of SEBI Officer Grade A (IT stream) papers: dry-run outputs, debugging, logic completion, SQL, networks and security. The code questions were checked by running the code, so the keys are right. You get a topic-by-topic report and the reasoning behind every answer.</p>
+    <ul class="rules">
+      <li><b>20</b><span>questions: Phase I IT and Phase II IT</span></li>
+      <li><b>25 min</b><span>same pace as the real paper</span></li>
+      <li><b>+1 / −0.25</b><span>negative marking, as in the exam</span></li>
+      <li><b>Skip</b><span>allowed: unattempted scores 0</span></li>
+    </ul>
+    <div class="row"><button class="primary" id="go">Start the paper</button><span class="muted" style="font-size:.9rem">No sign-up. Your answers stay in this browser.</span></div>
+  </section>
+
+  <!-- TEST -->
+  <section id="test" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="row"><div class="strip" id="strip" aria-label="Answer sheet"></div><span class="spacer"></span><span class="timer" id="timer" aria-live="off">25:00</span></div>
+    <article class="sheet" id="qcard" aria-live="polite"></article>
+    <div class="row">
+      <button id="prev">Back</button><span class="spacer"></span>
+      <button id="skip">Clear and skip</button><button class="primary" id="next">Next</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" hidden style="display:flex;flex-direction:column;gap:20px"></section>
+
+  <footer>ITEdge is independent study material written for aspirants. It is not affiliated with, endorsed by or connected to the Securities and Exchange Board of India. Exam pattern details are summarised from the public recruitment notification; check the latest official notification before you apply.</footer>
+</div>
+
+<script>
+const CONFIG = {"payUrl":"","telegramUrl":"https://t.me/+5tmXTAhQuwUwOWQ1","price":299,"mrp":599};
+const QS = [{"t":"p1-prog","q":"What does this Java program print?","lang":"java","code":"public class Main {\n  public static void main(String[] args) {\n    int x = 5;\n    System.out.println(x++ + ++x);\n  }\n}","o":["11","12","13","10"],"a":1,"e":"x++ yields 5 (x becomes 6), then ++x makes x 7 and yields 7. 5 + 7 = 12."},{"t":"p2-ds","q":"What is printed?","lang":"python","code":"stack, popped = [], []\nfor op in [\"push 1\", \"push 2\", \"push 3\", \"pop\", \"push 4\", \"pop\", \"pop\"]:\n    if op == \"pop\":\n        popped.append(stack.pop())\n    else:\n        stack.append(int(op.split()[1]))\nprint(popped, stack)","o":["[3, 4, 2] [1]","[1, 2, 3] [4]","[3, 2, 4] [1]","[4, 3, 2] [1]"],"a":0,"e":"LIFO: pop gives 3, push 4, pop gives 4, pop gives 2. Only 1 remains."},{"t":"p1-db","q":"R(A,B,C,D) has FDs A→B, B→C, C→D. What is the highest normal form R satisfies?","o":["1NF","2NF","3NF","BCNF"],"a":1,"e":"The key is A (single attribute), so there are no partial dependencies (2NF holds). B→C and C→D are transitive dependencies of non-prime attributes, so 3NF fails."},{"t":"p2-ds","q":"What is printed after inserting 3 into this min-heap?","lang":"python","code":"import heapq\nh = [5, 10, 15, 20]\nheapq.heappush(h, 3)\nprint(h)","o":["[3, 5, 15, 20, 10]","[3, 5, 10, 15, 20]","[5, 10, 15, 20, 3]","[3, 10, 5, 20, 15]"],"a":0,"e":"3 is appended at index 4 and sifts up: it swaps with parent 10 (index 1), then with root 5, giving [3, 5, 15, 20, 10]."},{"t":"p1-sql","q":"Table BONUS(id, amt) has rows (1,100), (2,NULL), (3,200), (4,NULL). What does SELECT COUNT(*), COUNT(amt), AVG(amt) FROM BONUS return?","o":["4, 4, 75","4, 2, 150","2, 2, 150","4, 2, 75"],"a":1,"e":"COUNT(*) counts rows (4). COUNT(amt) skips NULLs (2). AVG ignores NULLs: (100 + 200)/2 = 150."},{"t":"p2-ds","q":"What is printed?","lang":"python","code":"import json\ndata = json.loads('{\"a\": [1, {\"b\": 2}], \"c\": null}')\nprint(data[\"a\"][1][\"b\"], data[\"c\"])","o":["2 None","2 null","1 None","KeyError"],"a":0,"e":"JSON null becomes Python None. data['a'][1] is the dict {'b': 2}."},{"t":"p1-py","q":"What is printed?","lang":"python","code":"s = \"SEBI2026\"\nprint(s[2:6], s[-1])","o":["BI20 6","EBI2 6","BI202 6","BI20 2"],"a":0,"e":"Indices 2..5 are B, I, 2, 0. s[-1] is the last character, 6."},{"t":"p2-algo","q":"What is printed?","lang":"python","code":"def bubble(a):\n    comps = 0\n    for i in range(len(a) - 1):\n        swapped = False\n        for j in range(len(a) - 1 - i):\n            comps += 1\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n                swapped = True\n        if not swapped:\n            break\n    return comps\nprint(bubble([1, 2, 3, 4, 5, 6]))","o":["5","15","6","0"],"a":0,"e":"On sorted input, optimised bubble sort does one pass of n−1 = 5 comparisons and stops."},{"t":"p1-algo","q":"Undirected graph edges: A–B, A–C, B–D, C–D, D–E. Neighbours are visited alphabetically. What is the DFS order from A?","o":["A B C D E","A B D C E","A C D B E","A B D E C"],"a":1,"e":"A → B → D. D's unvisited neighbours are C and E, so go to C first. Backtrack to D, then E."},{"t":"p2-algo","q":"What is printed (0/1 knapsack DP)?","lang":"python","code":"w, v, W = [1, 3, 4], [15, 20, 30], 4\ndp = [0] * (W + 1)\nfor i in range(len(w)):\n    for c in range(W, w[i] - 1, -1):\n        dp[c] = max(dp[c], dp[c - w[i]] + v[i])\nprint(dp[W])","o":["30","35","45","65"],"a":1,"e":"Items 1 and 2 (weight 1 + 3) give 15 + 20 = 35, which beats item 3 alone (30)."},{"t":"p1-net","q":"A router primarily operates at which OSI layer?","o":["Data link","Network","Transport","Physical"],"a":1,"e":"Routers forward packets using IP addresses (Layer 3). Switches work at L2, hubs at L1."},{"t":"p2-algo","q":"What is printed (LCS length)?","lang":"python","code":"def lcs(x, y):\n    L = [[0] * (len(y) + 1) for _ in range(len(x) + 1)]\n    for i in range(1, len(x) + 1):\n        for j in range(1, len(y) + 1):\n            if x[i-1] == y[j-1]:\n                L[i][j] = L[i-1][j-1] + 1\n            else:\n                L[i][j] = max(L[i-1][j], L[i][j-1])\n    return L[-1][-1]\nprint(lcs(\"ABCBDAB\", \"BDCABA\"))","o":["3","4","5","6"],"a":1,"e":"A longest common subsequence is BCBA (or BDAB), length 4."},{"t":"p1-sec","q":"Ransomware encrypts a broker's order database. Which CIA property is primarily violated?","o":["Confidentiality","Integrity","Availability","Non-repudiation"],"a":2,"e":"The data becomes unusable to its owners, which is a loss of availability (exfiltration would add confidentiality)."},{"t":"p2-oop","q":"What is printed (fields vs methods)?","lang":"java","code":"class A { int x = 10; int get() { return x; } }\nclass B extends A { int x = 20; int get() { return x; } }\npublic class Main {\n  public static void main(String[] args) {\n    A o = new B();\n    System.out.println(o.x + \" \" + o.get());\n  }\n}","o":["10 20","20 20","10 10","20 10"],"a":0,"e":"Fields are not polymorphic: o.x uses the reference type A, giving 10. Methods dispatch on the object type B, giving 20."},{"t":"p1-dw","q":"According to Inmon, a data warehouse is subject-oriented, integrated, time-variant and…","o":["volatile","non-volatile","normalised","real-time"],"a":1,"e":"Non-volatile: data is loaded and read, not updated in place the way OLTP data is."},{"t":"p2-oop","q":"What is printed?","lang":"java","code":"class P { void m() { System.out.print(\"P\"); } }\nclass Q extends P { void m() { super.m(); System.out.print(\"Q\"); } }\npublic class Main {\n  public static void main(String[] args) { new Q().m(); System.out.println(); }\n}","o":["Q","PQ","QP","P"],"a":1,"e":"Q.m() first calls the parent version through super, then prints Q."},{"t":"p1-sh","q":"What is printed?","lang":"bash","code":"for i in 1 2 3; do\n  printf \"%s\" \"$i\"\ndone\necho","o":["1 2 3","123","3","i i i"],"a":1,"e":"printf without a newline prints 1, 2, 3 back to back. The final echo ends the line."},{"t":"p2-oop","q":"What is printed?","lang":"java","code":"class T {\n  T() { this(5); System.out.print(\"A\"); }\n  T(int x) { System.out.print(x); }\n}\npublic class Main {\n  public static void main(String[] args) { new T(); System.out.println(); }\n}","o":["A5","5A","5","A"],"a":1,"e":"this(5) must come first and runs the int constructor (prints 5), then the rest of the no-arg constructor prints A."},{"t":"p2-str","q":"What is printed?","lang":"java","code":"public class Main {\n  public static void main(String[] args) {\n    String s = \"SEBI\";\n    s.concat(\"IT\");\n    s.toLowerCase();\n    System.out.println(s);\n  }\n}","o":["SEBIIT","sebi","SEBI","sebiit"],"a":2,"e":"Strings are immutable. concat and toLowerCase return new strings, and here the results are discarded."},{"t":"p2-str","q":"What is printed?","lang":"java","code":"public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"INVESTOR\".substring(2, 5));\n  }\n}","o":["VEST","VES","NVE","VESTO"],"a":1,"e":"substring(begin, end) includes begin and excludes end: indices 2, 3, 4 give V, E, S."}];
+const TOPIC = {"p2-ds":"Data structures","p2-algo":"Algorithms","p2-oop":"OOP","p2-str":"Strings","p1-prog":"Programming","p1-db":"DBMS","p1-sql":"SQL","p1-py":"Python","p1-algo":"Algorithms (Phase I)","p1-net":"Networking","p1-sec":"Security","p1-dw":"Data warehousing","p1-sh":"Shell / Linux"};
+const L = ["A","B","C","D"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ans = new Array(QS.length).fill(null), cur = 0, left = 25*60, tick = null, done = false;
+
+function save(){ try{ localStorage.setItem("itedge-diag", JSON.stringify({ans,cur,left,done})); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem("itedge-diag")||"null"); if(s && s.ans && s.ans.length===QS.length){ ans=s.ans; cur=s.cur||0; left=s.left??left; done=!!s.done; return true; } }catch(e){} return false; }
+
+function strip(){
+  $("#strip").innerHTML = QS.map((q,i)=>`<i class="${ans[i]!==null?'ans':(i<cur?'skip':'')} ${i===cur?'cur':''}" title="Q${i+1}">${i+1}</i>`).join("");
+}
+function show(){
+  const q = QS[cur];
+  $("#qcard").innerHTML = `<div class="qmeta">Q${cur+1} of ${QS.length} · ${esc(TOPIC[q.t]||q.t)}${q.lang?' · '+esc(q.lang):''}</div>
+    <p class="qtext">${esc(q.q)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:""}
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}" aria-pressed="${ans[cur]===i}"><span class="b">${L[i]}</span><code>${esc(o)}</code></button>`).join("")}</div>`;
+  $("#qcard").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; ans[cur] = ans[cur]===i?null:i; save(); show(); });
+  $("#prev").disabled = cur===0;
+  $("#next").textContent = cur===QS.length-1 ? "Submit paper" : "Next";
+  strip();
+}
+function clock(){
+  const m = Math.floor(left/60), s = left%60;
+  $("#timer").textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  $("#timer").classList.toggle("low", left<=120);
+}
+function begin(){
+  $("#start").hidden = true; $("#test").hidden = false; $("#result").hidden = true;
+  show(); clock();
+  clearInterval(tick); tick = setInterval(()=>{ left--; clock(); if(left%10===0) save(); if(left<=0) finish(); },1000);
+}
+function finish(){
+  clearInterval(tick); done = true; save();
+  $("#test").hidden = true; $("#result").hidden = false; report();
+  window.scrollTo({top:0});
+}
+function report(){
+  let c=0,w=0; const by={};
+  QS.forEach((q,i)=>{ const k=TOPIC[q.t]||q.t; by[k]=by[k]||{n:0,c:0,w:0}; by[k].n++; if(ans[i]===null) return; if(ans[i]===q.a){c++;by[k].c++;} else {w++;by[k].w++;} });
+  const att=c+w, score=c-0.25*w, acc=att?Math.round(100*c/att):0;
+  const scaled = Math.round(score/QS.length*100);
+  let verdict;
+  if(att===0) verdict="You skipped everything. Skipping costs nothing, but you need attempts to clear the cut-off.";
+  else if(acc>=80) verdict=`Strong accuracy (${acc}%). Your next gain is speed and coverage: attempt more questions you can narrow down to two options.`;
+  else if(acc>=55) verdict=`Accuracy of ${acc}% is above the break-even point for −0.25 marking (25%), but every wrong answer still costs you a quarter mark. Fix the weak topics below first.`;
+  else verdict=`At ${acc}% accuracy, guesses are eating your score. Attempt only when you can rule out at least one option, and study the weak topics below.`;
+  const weak = Object.entries(by).filter(([k,v])=>v.c<v.n).map(([k])=>k);
+  const rows = Object.entries(by).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.c}/${v.n}</td><td style="width:40%"><div class="bar"><span style="width:${Math.round(100*v.c/v.n)}%"></span></div></td></tr>`).join("");
+  const reviews = QS.map((q,i)=>{ const a=ans[i]; const st = a===null?'<span class="tag sk">Skipped</span>':(a===q.a?'<span class="tag ok">Correct</span>':'<span class="tag no">Wrong</span>');
+    return `<div class="rev"><div class="row"><span class="qmeta">Q${i+1} · ${esc(TOPIC[q.t]||q.t)}</span>${st}</div><p class="qtext" style="font-size:1rem">${esc(q.q)}</p>${q.code?`<pre><code>${esc(q.code)}</code></pre>`:""}
+      <p style="margin:10px 0 0">${a!==null&&a!==q.a?`You chose <b>${L[a]}</b>. `:""}Answer: <b>${L[q.a]}</b> <code>${esc(q.o[q.a])}</code></p><p class="muted" style="margin:6px 0 0">${esc(q.e||"")}</p></div>`; }).join("");
+  const pay = CONFIG.payUrl && /^https:\/\//.test(CONFIG.payUrl), tg = CONFIG.telegramUrl && /^https:\/\//.test(CONFIG.telegramUrl);
+  $("#result").innerHTML = `
+    <div class="sheet" style="display:flex;flex-direction:column;gap:18px">
+      <span class="eyebrow">Your scorecard</span>
+      <div class="score">
+        <div><b>${score.toFixed(2)}</b><span>marks out of ${QS.length}</span></div>
+        <div><b>${acc}%</b><span>accuracy on ${att} attempted</span></div>
+        <div><b>${c}·${w}·${QS.length-att}</b><span>right · wrong · skipped</span></div>
+        <div><b>${scaled}%</b><span>of the maximum</span></div>
+      </div>
+      <p class="verdict" style="margin:0">${verdict}</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Topic</th><th class="n">Right</th><th>Share right</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="row"><button id="again">Take it again</button></div>
+    </div>
+    <aside class="cta">
+      <span class="eyebrow">ITEdge full IT pack</span>
+      <h2>${weak.length?`Close the gaps in ${esc(weak.slice(0,3).join(", "))}`:"Keep the edge for Phase II"}</h2>
+      <ul>
+        <li>177 exam-style MCQs across all 13 IT syllabus areas, with a worked explanation for every answer</li>
+        <li>Dry-run code questions in Python, Java and C, keys checked by running the code</li>
+        <li>Coding-lab problems for the coding-test format used in 2020–2024, with test cases</li>
+        <li>A study guide PDF (offline), a 16-week plan and interview question cards</li>
+      </ul>
+      <div class="price">₹${CONFIG.price} <s>₹${CONFIG.mrp}</s> <span class="muted" style="font:500 .9rem var(--body)">one-time, launch price</span></div>
+      <div class="row">
+        ${pay?`<a class="btn" href="${esc(CONFIG.payUrl)}" target="_blank" rel="noopener">Get the full pack</a>`:`<span class="muted">The full pack opens for orders this week.</span>`}
+        ${tg?`<a class="btn ghost" href="${esc(CONFIG.telegramUrl)}" target="_blank" rel="noopener">Free daily MCQ on Telegram</a>`:""}
+      </div>
+    </aside>
+    <div class="sheet"><h2>Answers and reasoning</h2>${reviews}</div>`;
+  $("#again").onclick = ()=>{ ans=new Array(QS.length).fill(null); cur=0; left=25*60; done=false; save(); begin(); };
+}
+$("#go").onclick = begin;
+$("#prev").onclick = ()=>{ if(cur>0){cur--;save();show();} };
+$("#next").onclick = ()=>{ if(cur<QS.length-1){cur++;save();show();} else finish(); };
+$("#skip").onclick = ()=>{ ans[cur]=null; if(cur<QS.length-1){cur++;} save(); show(); };
+if(load()){ if(done){ $("#start").hidden=true; $("#result").hidden=false; report(); } else if(ans.some(a=>a!==null)){ $("#go").textContent="Resume the paper"; } }
+</script>
+
+</body></html>
